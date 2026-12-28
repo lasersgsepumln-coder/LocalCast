@@ -77,3 +77,10 @@ Diseñado para permitir clientes futuros en escritorio sobre la misma LAN:
 # APK de lanzamiento (requiere variables de firma KEYSTORE_PATH, STORE_PASSWORD, KEY_PASSWORD)
 ./gradlew :app:assembleRelease
 ```
+
+### Compilar y publicar APK desde GitHub (sin guardar keystore)
+
+El repositorio incluye el workflow `.github/workflows/build-apk.yml`:
+- En cada `push` a `main`/`master` (o ejecución manual desde **Actions**), genera una `debug.keystore` temporal solo durante la compilación y publica `LocalCast-debug-apk` como artefacto descargable.
+- Al subir un tag de versión (por ejemplo `git tag v1.0.0 && git push origin v1.0.0`), también crea automáticamente un **GitHub Release** con el archivo `app-debug.apk` adjunto.
+

@@ -2,10 +2,9 @@ package com.example.localcast.core.crypto
 
 import android.content.Context
 import org.bouncycastle.asn1.x500.X500Name
-import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
-import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -14,7 +13,7 @@ import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
-import java.security.Security
+import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.ECGenParameterSpec
 import java.util.Date
@@ -47,16 +46,6 @@ class LocalTlsManager(context: Context) {
     @Volatile
     var certificateFingerprint: String = ""
         private set
-
-    init {
-        ensureBouncyCastle()
-    }
-
-    private fun ensureBouncyCastle() {
-        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
-            Security.addProvider(BouncyCastleProvider())
-        }
-    }
 
     private fun deriveLocalStorePassword(context: Context): String {
         val prefs = context.getSharedPreferences("localcast_keystore_meta", Context.MODE_PRIVATE)
@@ -109,13 +98,14 @@ class LocalTlsManager(context: Context) {
             subject,
             keyPair.public,
         )
+        // Use the platform's default JCA provider (Conscrypt/AndroidOpenSSL) instead of "BC"
+        // because Android bundles a stripped-down BouncyCastle provider without SHA256withECDSA.
         val signer = JcaContentSignerBuilder("SHA256withECDSA")
-            .setProvider(BouncyCastleProvider.PROVIDER_NAME)
             .build(keyPair.private)
 
-        val certificate = JcaX509CertificateConverter()
-            .setProvider(BouncyCastleProvider.PROVIDER_NAME)
-            .getCertificate(certBuilder.build(signer))
+        val certHolder = certBuilder.build(signer)
+        val certificate = CertificateFactory.getInstance("X.509")
+            .generateCertificate(ByteArrayInputStream(certHolder.encoded)) as X509Certificate
 
         ks.load(null, passwordChars)
         ks.setKeyEntry(keyAlias, keyPair.private, passwordChars, arrayOf(certificate))

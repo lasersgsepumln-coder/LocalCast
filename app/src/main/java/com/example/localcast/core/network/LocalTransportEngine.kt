@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -134,17 +135,21 @@ class LocalTransportEngine(
         return next
     }
 
-    suspend fun startServer(settings: AppSettings) {
-        if (_isServerRunning.value || !starting.compareAndSet(false, true)) return
+    suspend fun startServer(settings: AppSettings) = withContext(Dispatchers.IO) {
+        if (_isServerRunning.value || !starting.compareAndSet(false, true)) return@withContext
         try {
-            val ctx = tlsManager.createSslContext(settings.deviceId)
+            val ctx = runCatching { tlsManager.createSslContext(settings.deviceId) }
+                .onFailure {
+                    _events.tryEmit("Error al inicializar certificado TLS: ${it.localizedMessage ?: "error"}")
+                }
+                .getOrNull() ?: return@withContext
             sslContext = ctx
             val factory = ctx.serverSocketFactory
             val ss = tryBindServerSocket(factory, ProtocolContract.DEFAULT_PORT)
                 ?: tryBindServerSocket(factory, 0)
             if (ss == null) {
                 _events.tryEmit("No se pudo abrir el puerto TLS local")
-                return
+                return@withContext
             }
             tlsManager.configureTlsProtocols(ss)
             serverSocket = ss
