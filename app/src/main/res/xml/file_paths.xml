@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="received_files" path="LocalCastReceived/" />
+    <external-files-path name="downloads_received" path="Download/LocalCast/" />
+    <cache-path name="temp_transfers" path="temp/" />
+</paths>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">LocalCast</string>
+    <string name="notification_channel_transfers">Transferencias de archivos</string>
+    <string name="notification_channel_transfers_desc">Progreso y estado de envíos y recepciones locales</string>
+    <string name="notification_channel_messages">Mensajes locales</string>
+    <string name="notification_channel_messages_desc">Avisos de nuevos mensajes y solicitudes de emparejamiento</string>
+    <string name="notification_channel_service">Servicio LocalCast</string>
+    <string name="notification_channel_service_desc">Mantiene la conexión cifrada activa durante transferencias</string>
+</resources>

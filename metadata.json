@@ -1,0 +1,6 @@
+{
+  "name": "LocalCast",
+  "description": "Transferencia directa de archivos y mensajería local cifrada entre dispositivos cercanos sin Internet ni servidores externos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
